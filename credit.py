@@ -102,3 +102,36 @@ for i in columns_to_be_kept:
     if p_value<=0.05:
         cols_to_be_kept_num.append(i)
 print(len(cols_to_be_kept_num))
+print(vif_data.shape)
+
+#feature selection done for cat and num features
+#encoding categorical features
+for i in ['MARITALSTATUS','EDUCATION','GENDER','last_prod_enq2','first_prod_enq2']:
+    print(df[i].unique())
+
+'''
+ordinal feature-> EDUCATION
+order:
+SSC->1
+12th->2
+GRADUATE->3
+UG->3
+PG->4
+OTHERS->1
+PROFESSIONAL->3
+'''
+df.loc[df['EDUCATION']=='SSC',['EDUCATION']]=1
+df.loc[df['EDUCATION']=='12TH',['EDUCATION']]=2
+df.loc[df['EDUCATION']=='GRADUATE',['EDUCATION']]=3
+df.loc[df['EDUCATION']=='UNDER GRADUATE',['EDUCATION']]=3
+df.loc[df['EDUCATION']=='POST-GRADUATE',['EDUCATION']]=4
+df.loc[df['EDUCATION']=='OTHERS',['EDUCATION']]=1
+df.loc[df['EDUCATION']=='PROFESSIONAL',['EDUCATION']]=3
+print(df['EDUCATION'].head())
+# education col encoded
+print(df['EDUCATION'].value_counts())
+df['EDUCATION']=df['EDUCATION'].astype(int)
+print(df.info())
+df_encoded=pd.get_dummies(df,columns=['MARITALSTATUS','GENDER','last_prod_enq2','first_prod_enq2'])
+print(df_encoded.shape)
+print(df_encoded.info())
