@@ -77,7 +77,7 @@ for i in range(0,total_columns):
 
     vif_value=variance_inflation_factor(vif_data,columns_index)
 
-    if vif_value<=6:
+    if vif_value<=5:
         columns_to_be_kept.append(num_features[i])
         columns_index+=1
     else:
@@ -105,6 +105,8 @@ print(len(cols_to_be_kept_num))
 print(vif_data.shape)
 
 #feature selection done for cat and num features
+features=cols_to_be_kept_num + ['MARITALSTATUS','EDUCATION','GENDER','last_prod_enq2','first_prod_enq2']
+df=df[features+['Approved_Flag']]
 #encoding categorical features
 for i in ['MARITALSTATUS','EDUCATION','GENDER','last_prod_enq2','first_prod_enq2']:
     print(df[i].unique())
@@ -135,3 +137,63 @@ print(df.info())
 df_encoded=pd.get_dummies(df,columns=['MARITALSTATUS','GENDER','last_prod_enq2','first_prod_enq2'])
 print(df_encoded.shape)
 print(df_encoded.info())
+
+for i in df_encoded.columns:
+    if df_encoded[i].dtype=='bool':
+        print(df_encoded[i].head())
+bool_cols=df_encoded.select_dtypes(include='bool').columns
+df_encoded[bool_cols]=df_encoded[bool_cols].astype(int)
+
+# machine learning model building
+X=df_encoded.drop(['Approved_Flag'],axis=1)
+y=df_encoded['Approved_Flag']
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.20, random_state=42,stratify=y)
+
+print('Approved_Flag' in X_train.columns)
+
+#verified target variable not in X
+rf_model = RandomForestClassifier(n_estimators=200, random_state=42)
+rf_model.fit(X_train, y_train)
+y_pred = rf_model.predict(X_test)
+accuracy = accuracy_score(y_test, y_pred)
+print("Accuracy:", accuracy)
+
+# check for overfitting
+train_accuracy = rf_model.score(X_train, y_train)
+test_accuracy = rf_model.score(X_test, y_test)
+print("Train Accuracy:", train_accuracy)
+print("Test Accuracy:", test_accuracy)
+
+#check for data leakage
+# Check duplicate rows within training data
+print(X_train.duplicated().sum())
+
+# Check duplicate rows within testing data
+print(X_test.duplicated().sum())
+
+# Check overlapping indices
+print(len(set(X_train.index) & set(X_test.index)))
+
+#encoding target variable
+from sklearn.preprocessing import LabelEncoder
+
+le = LabelEncoder()
+
+df_encoded['Approved_Flag'] = le.fit_transform(
+    df_encoded['Approved_Flag']
+)
+
+print(df_encoded['Approved_Flag'].value_counts())
+
+corr = df_encoded.corr(numeric_only=True)
+
+print(corr['Approved_Flag'].sort_values(ascending=False))
+
+#class distribution
+
+print(df_encoded['Approved_Flag'].value_counts())
+print(df_encoded['Approved_Flag'].value_counts(normalize=True)*100)
+
+from sklearn.metrics import classification_report
+
+print(classification_report(y_test, y_pred))
