@@ -158,6 +158,7 @@ y_pred = rf_model.predict(X_test)
 accuracy = accuracy_score(y_test, y_pred)
 print("Accuracy:", accuracy)
 
+
 # check for overfitting
 train_accuracy = rf_model.score(X_train, y_train)
 test_accuracy = rf_model.score(X_test, y_test)
@@ -197,3 +198,31 @@ print(df_encoded['Approved_Flag'].value_counts(normalize=True)*100)
 from sklearn.metrics import classification_report
 
 print(classification_report(y_test, y_pred))
+
+
+from sklearn.tree import DecisionTreeClassifier
+dt_model = DecisionTreeClassifier(random_state=42)
+dt_model.fit(X_train,y_train)
+y_pred_dt = dt_model.predict(X_test)
+print(classification_report(y_test, y_pred_dt))
+print("Decision Tree Accuracy:", accuracy_score(y_test, y_pred_dt))
+from xgboost import XGBClassifier
+xgb_model = XGBClassifier(random_state=42)
+xgb_model.fit(X_train,y_train)
+y_pred_xgb = xgb_model.predict(X_test)
+print("XGBoost Accuracy:", accuracy_score(y_test, y_pred_xgb))
+from sklearn.preprocessing import LabelEncoder
+
+le = LabelEncoder()
+
+y_train = le.fit_transform(y_train)
+y_test = le.transform(y_test)
+
+'''
+Accuracy:
+Random Forest: 0.76
+Decision Tree: 0.69
+XGBoost: 0.77
+'''
+
+#hyperparameter tuning for xgboost
